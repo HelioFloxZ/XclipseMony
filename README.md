@@ -34,7 +34,7 @@ Droidmony starts HUAWEI's own HarmonyOS 7 on your Android phone. Its programs ru
 
 These are the next things to work on, in no fixed order. Help is welcome.
 
-- **GPUs other than Adreno and Mali.** Phones with Xclipse or PowerVR cannot run HarmonyOS yet, nor can older Mali GPUs such as G57, G68, G77 and G78 ([the list](docs/mali.md)).
+- **GPUs other than Adreno, Mali, and Xclipse.** Phones with PowerVR cannot run HarmonyOS yet, nor can older Mali GPUs such as G57, G68, G77 and G78 ([the list](docs/mali.md)). Exynos Xclipse support (940, 950, 960) is experimental ([details](docs/xclipse.md)).
 - **Downloads from AppGallery.** It asks for a certificate that only HUAWEI's own devices carry. Signing in with a HUAWEI ID works, and `.hap` files can be installed from Droidmony.
 - **Calls and SMS.** The SIM's status is shown, but HarmonyOS cannot use it to call or text.
 - **Bluetooth, NFC and location.**
@@ -51,7 +51,7 @@ These are the next things to work on, in no fixed order. Help is welcome.
 
 Each HarmonyOS process is an ordinary Linux process inside the app. What Android's kernel lacks, and the system calls an app may not make, are handled by Droidmony's runtime.
 
-Graphics go to the phone's GPU through Mesa's Turnip driver (Adreno) or PanVK (Mali), with a layer added for HarmonyOS. Drivers of Droidmony's own connect the display, touch, sound, video, cameras, Wi-Fi and SIM to Android.
+Graphics go to the phone's GPU through Mesa's Turnip driver (Adreno), PanVK (Mali), or RADV via `radv-xclipse` (Samsung Exynos Xclipse), with a layer added for HarmonyOS. Drivers of Droidmony's own connect the display, touch, sound, video, cameras, Wi-Fi and SIM to Android.
 
 More in [docs/how-it-works.md](docs/how-it-works.md).
 
