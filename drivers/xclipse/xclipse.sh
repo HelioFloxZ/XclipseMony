@@ -17,6 +17,10 @@ if [ ! -d "$W/mesa" ]; then rm -rf "$W/mesa.new"; git init -q "$W/mesa.new"; get
   # HarmonyOS' memory allocator crashes freeing empty blocks, likely on the AMD "device coherent" memory types, which it does not set up: do not offer them
   sed -i '/^radv_device_coherent_memory_enabled(/,/^}/ s/return pdev->info.has_l2_uncached/return false \&\& pdev->info.has_l2_uncached/' "$W/mesa.new/src/amd/vulkan/radv_physical_device.c"; grep -q 'return false && pdev->info.has_l2_uncached' "$W/mesa.new/src/amd/vulkan/radv_physical_device.c" || { echo "radv: could not turn device coherent memory off"; exit 1; }
   [ ! -f "$H/xclipse.patch" ] || patch -s -p1 -d "$W/mesa.new" < "$H/xclipse.patch"; mv "$W/mesa.new" "$W/mesa"; fi
+# F56 / Exynos 1480 first graphics test: disable RADV DCC on Xclipse 530 only.
+# Keep the existing DCC path unchanged for every other Xclipse generation.
+sed -i 's/pdev->xclipse_dcc = pdev->info.gfx11_shader_core && !radv_xclipse_flag_off("RADV_XCLIPSE_DCC", "radv_xclipse_dcc");/pdev->xclipse_dcc = pdev->info.xclipse_model != AC_XCLIPSE_530 \&\& pdev->info.gfx11_shader_core \&\& !radv_xclipse_flag_off("RADV_XCLIPSE_DCC", "radv_xclipse_dcc");/' "$W/mesa/src/amd/vulkan/radv_physical_device.c"
+grep -q 'pdev->xclipse_dcc = pdev->info.xclipse_model != AC_XCLIPSE_530' "$W/mesa/src/amd/vulkan/radv_physical_device.c" || { echo "radv: could not disable DCC for Xclipse 530"; exit 1; }
 quiet() { L=$W/$1.log; shift; "$@" > "$L" 2>&1 || { grep -E 'error|ERROR|FAILED|undefined' "$L" | head -40; tail -25 "$L"; exit 1; }; }
 PKG=pkg-config; PKGDIR=$W/drm/lib/pkgconfig; . "$R/drivers/mesa/cross.sh"
 clang -target aarch64-linux-musl -O2 -fPIC -ffreestanding -c "$R/drivers/mali/libc.c" -o "$W/lib/libc_more.o"; "$W/bin/gnuar" csr "$W/lib/libcxxshim.a" "$W/lib/cxx.o" "$W/lib/libc_more.o"
