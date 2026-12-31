@@ -1,6 +1,6 @@
 --- a/src/amd/common/ac_surface.c
 +++ b/src/amd/common/ac_surface.c
-@@ -561,8 +561,14 @@
+@@ -561,6 +561,11 @@
        /* Xclipse: Samsung gralloc lays GPU-only buffers out as SW_4KB_R_X (byte-identical to the
         * vendor's, probe/gfx/ahbmod). Accepted for import only, never advertised. */
 -      if (info->xclipse_model != AC_XCLIPSE_NONE && !ac_modifier_has_dcc(modifier))
