@@ -17,6 +17,10 @@ if [ ! -d "$W/mesa" ]; then rm -rf "$W/mesa.new"; git init -q "$W/mesa.new"; get
   # HarmonyOS' memory allocator crashes freeing empty blocks, likely on the AMD "device coherent" memory types, which it does not set up: do not offer them
   sed -i '/^radv_device_coherent_memory_enabled(/,/^}/ s/return pdev->info.has_l2_uncached/return false \&\& pdev->info.has_l2_uncached/' "$W/mesa.new/src/amd/vulkan/radv_physical_device.c"; grep -q 'return false && pdev->info.has_l2_uncached' "$W/mesa.new/src/amd/vulkan/radv_physical_device.c" || { echo "radv: could not turn device coherent memory off"; exit 1; }
   [ ! -f "$H/xclipse.patch" ] || patch -s -p1 -d "$W/mesa.new" < "$H/xclipse.patch"; mv "$W/mesa.new" "$W/mesa"; fi
+# Apply the Xclipse swizzle restriction on cached builds too; the clone-time patch above handles fresh builds.
+if [ -f "$H/xclipse.patch" ] && ! grep -q "The GFX11 shader core has no standard (S) swizzle modes" "$W/mesa/src/amd/common/ac_surface.c"; then
+  patch -s -p1 -d "$W/mesa" < "$H/xclipse.patch"
+fi
 # F56 / Exynos 1480 first graphics test: disable RADV DCC on Xclipse 530 only.
 # Keep the existing DCC path unchanged for every other Xclipse generation.
 sed -i 's/pdev->xclipse_dcc = pdev->info.gfx11_shader_core && !radv_xclipse_flag_off("RADV_XCLIPSE_DCC", "radv_xclipse_dcc");/pdev->xclipse_dcc = pdev->info.xclipse_model != AC_XCLIPSE_530 \&\& pdev->info.gfx11_shader_core \&\& !radv_xclipse_flag_off("RADV_XCLIPSE_DCC", "radv_xclipse_dcc");/' "$W/mesa/src/amd/vulkan/radv_physical_device.c"
